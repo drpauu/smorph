@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  # Every push to a branch and every pull request. Tags are not matched here: a tag runs publish.yml, which
+  # calls this workflow before it publishes.
+  push:
+    branches: ["**"]
+  pull_request:
+  # Called by publish.yml, so that a release runs the checks first.
+  workflow_call:
+
+# Read only: the workflow also runs for pull requests from forks, and needs nothing more than the code.
+permissions:
+  contents: read
+
+# A new push to the same branch or pull request cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every job runs one environment of tox.ini, with the versions pinned there: `tox -e <name>` runs the same
+# check locally.
+jobs:
+  tox:
+    name: tox -e ${{ matrix.env }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { env: py312, python: "3.12" }
+          - { env: py313, python: "3.13" }
+          - { env: lint, python: "3.12" }
+          - { env: check-packaging, python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the version is the git tag
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install tox==4.70.0 tox-uv==1.40.0
+      - run: tox -e ${{ matrix.env }}
