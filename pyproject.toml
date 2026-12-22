@@ -1,0 +1,94 @@
+[build-system]
+requires = ["hatchling>=1.26", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "smorph"
+dynamic = ["version"]
+description = "Readers for skeletonized neuron morphologies with dendritic spines (.morph, .spines, .smorph)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Marwan Abdellah", email = "marwan.abdellah@openbraininstitute.com" },
+]
+keywords = ["open brain institute", "obi", "neuroscience", "morphology", "dendritic spines", "skeletonization", "hdf5"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+# smorph reads the files with numpy and h5py. MorphIO is an extra, smorph[morphio]: it builds the MorphIO morphologies
+# (to_morphio()), and is imported only then, with an error that names the extra when it is missing.
+dependencies = [
+    "numpy>=1.26",
+    "h5py>=3.10",
+]
+
+[project.optional-dependencies]
+morphio = [
+    "morphio>=3.3",
+]
+# tox runs every check with the versions pinned in tox.ini: `tox`, or `tox -e lint`.
+dev = [
+    "smorph[morphio]",
+    "tox>=4.70",
+    "tox-uv>=1.40",
+    "pytest>=8",
+]
+
+[project.urls]
+Homepage = "https://github.com/openbraininstitute/smorph"
+Repository = "https://github.com/openbraininstitute/smorph"
+Issues = "https://github.com/openbraininstitute/smorph/issues"
+
+# The version is the git tag of the release (v0.1.0 gives 0.1.0). Between tags, or in a checkout, it is a
+# development version (0.1.1.dev3+g1a2b3c4); without git or tags (an sdist is built with git, so it carries its
+# version) it is the fallback.
+[tool.hatch.version]
+source = "vcs"
+raw-options = { fallback_version = "0.0.0" }
+[tool.hatch.build.targets.wheel]
+packages = ["src/smorph"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = [".tox"]
+
+[tool.ruff.lint]
+# E501 keeps the lines, docstrings included, within line-length; ruff format keeps the blank lines (E3).
+select = ["E4", "E5", "E7", "E9", "F", "I", "B", "SIM", "RUF"]
+ignore = ["B905"]
+# The units and the symbols of the docstrings.
+allowed-confusables = ["×", "−", "µ"]
+
+[tool.ruff.lint.per-file-ignores]
+# The tests build their data inline.
+"tests/*" = ["E402", "B011", "SIM117", "RUF012"]
+
+[tool.importlinter]
+root_package = "smorph"
+include_external_packages = true
+exclude_type_checking_imports = true
+
+# The reader needs numpy and h5py: no library of analyses, plots or 3D views.
+[[tool.importlinter.contracts]]
+name = "smorph imports no library of the analyses, the plots or the views"
+type = "forbidden"
+source_modules = ["smorph"]
+forbidden_modules = ["matplotlib", "anywidget", "pylmesh", "scipy"]
+allow_indirect_imports = true
+
+[tool.ty.src]
+include = ["src"]
