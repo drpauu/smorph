@@ -32,7 +32,23 @@ if TYPE_CHECKING:
 
     from ._arbors import Arbors
 
-__all__ = ["to_morphio"]
+__all__ = ["require_morphio", "to_morphio"]
+
+
+def require_morphio() -> None:
+    """Raises :class:`ImportError`, naming the extra to install, when MorphIO cannot be imported.
+
+    MorphIO is an optional dependency (``pip install "smorph[morphio]"``): only the conversions to a MorphIO
+    morphology import it.
+    """
+    try:
+        import morphio
+        import morphio.mut  # noqa: F401
+    except ImportError as error:
+        raise ImportError(
+            "MorphIO is needed to build a MorphIO morphology and cannot be imported: "
+            'install it with the extra, pip install "smorph[morphio]".'
+        ) from error
 
 
 def to_morphio(arbors: Arbors, mutable: bool = False) -> morphio.Morphology | morphio.mut.Morphology:
@@ -40,10 +56,12 @@ def to_morphio(arbors: Arbors, mutable: bool = False) -> morphio.Morphology | mo
     with ``mutable=True``, mutable (``morphio.mut.Morphology``).
 
     Raises:
+        ImportError: MorphIO is not installed (``pip install "smorph[morphio]"``).
         FormatError: MorphIO cannot read the group: ``points`` or ``structure`` is compressed, or the group
             is not in the file. An error of MorphIO about the
             morphology itself (a soma contour of a single point) is raised as it is.
     """
+    require_morphio()
     import morphio
     import morphio.mut
 

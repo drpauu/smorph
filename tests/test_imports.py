@@ -39,6 +39,27 @@ def test_to_morphio_loads_morphio(files):
     assert _loaded(statement) == ["morphio"]
 
 
+def test_to_morphio_without_morphio_names_the_extra(files):
+    """``sys.modules["morphio"] = None`` makes ``import morphio`` fail, as in an installation without the extra."""
+    code = (
+        "import sys; sys.modules['morphio'] = None; import smorph; "
+        f"n = smorph.load({str(files['smorph'])!r})\n"
+        "calls = [n.to_morphio, n.arbors.to_morphio, n.spines.to_morphio, n.spines[0].morphology.to_morphio, "
+        "n.spines[0].skeleton_reference_frame.to_morphio]\n"
+        "for call in calls:\n"
+        "    try:\n"
+        "        call()\n"
+        "    except ImportError as error:\n"
+        "        assert 'smorph[morphio]' in str(error), error\n"
+        "    else:\n"
+        "        raise SystemExit('no ImportError')\n"
+        "print('ok')"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "ok"
+
+
 # The factory hooks ------------------------------------------------------------------------------------
 class Section(smorph.Section):
     pass

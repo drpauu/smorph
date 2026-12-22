@@ -23,17 +23,20 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
-# smorph reads the files with numpy and h5py; MorphIO builds the MorphIO morphology of the arbors
-# (Arbors.to_morphio), and is imported only then.
+# smorph reads the files with numpy and h5py. MorphIO is an extra, smorph[morphio]: it builds the MorphIO morphologies
+# (to_morphio()), and is imported only then, with an error that names the extra when it is missing.
 dependencies = [
     "numpy>=1.26",
     "h5py>=3.10",
-    "morphio>=3.3",
 ]
 
 [project.optional-dependencies]
+morphio = [
+    "morphio>=3.3",
+]
 # tox runs every check with the versions pinned in tox.ini: `tox`, or `tox -e lint`.
 dev = [
+    "smorph[morphio]",
     "tox>=4.70",
     "tox-uv>=1.40",
     "pytest>=8",

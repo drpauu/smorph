@@ -3,8 +3,8 @@
     python tools/check_package.py dist/
 
 The wheel holds the package ``smorph``, and nothing else at the top level; the wheel and the
-source distribution carry the license; the dependencies of an installation are NumPy, h5py and MorphIO, and
-nothing else.
+source distribution carry the license; the dependencies of an installation are NumPy and h5py, and
+nothing else (MorphIO is the extra ``morphio``).
 ``tox -e check-packaging`` builds the distributions, runs ``twine check`` and then this script.
 """
 
@@ -17,7 +17,7 @@ from email.parser import Parser
 from pathlib import Path
 
 #: The dependencies of an installation of smorph (the extras aside).
-DEPENDENCIES = {"h5py", "morphio", "numpy"}
+DEPENDENCIES = {"h5py", "numpy"}
 
 
 def _requirement_name(requirement: str) -> str:
@@ -44,6 +44,13 @@ def check_wheel(path: Path) -> list[str]:
     required = {_requirement_name(r) for r in metadata.get_all("Requires-Dist") or [] if "extra ==" not in r}
     if required != DEPENDENCIES:
         problems.append(f"the dependencies are {sorted(required)}, not {sorted(DEPENDENCIES)}")
+    extras = {
+        _requirement_name(r)
+        for r in metadata.get_all("Requires-Dist") or []
+        if r.replace('"', "'").endswith("extra == 'morphio'")
+    }
+    if extras != {"morphio"}:
+        problems.append(f"the extra morphio requires {sorted(extras)}, not ['morphio']")
     if metadata.get("License-Expression") != "Apache-2.0":
         problems.append(f"the license is {metadata.get('License-Expression')!r}, not 'Apache-2.0'")
     return problems

@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any, overload
 import numpy as np
 
 from ._group import Group, freeze
+from ._morphio import require_morphio
 
 if TYPE_CHECKING:
     import morphio.mut
@@ -510,9 +511,11 @@ class SpineSkeletonReferenceFrame:
         neuron frame.
 
         Raises:
+            ImportError: MorphIO is not installed (``pip install "smorph[morphio]"``).
             ValueError: The frame is neither ``"local"`` nor ``"neuron"``, or it is ``"neuron"`` for a skeleton
                 reference frame that does not know the frame of its spine.
         """
+        require_morphio()
         import morphio.mut
 
         morphology = morphio.mut.Morphology()
@@ -741,9 +744,11 @@ class SpineMorphology:
         In the local frame of the spine, or with ``frame="neuron"`` in the neuron frame.
 
         Raises:
+            ImportError: MorphIO is not installed (``pip install "smorph[morphio]"``).
             ValueError: The frame is neither ``"local"`` nor ``"neuron"``, or it is ``"neuron"`` for a morphology
                 that does not know the frame of its spine.
         """
+        require_morphio()
         import morphio.mut
 
         morphology = morphio.mut.Morphology()
@@ -1457,8 +1462,10 @@ class Spines(Sequence[Spine]):
         or with ``frame="neuron"`` in the neuron frame. MorphIO does not read ``/spines`` itself.
 
         Raises:
+            ImportError: MorphIO is not installed (``pip install "smorph[morphio]"``).
             ValueError: The frame is neither ``"local"`` nor ``"neuron"``.
         """
+        require_morphio()
         import morphio.mut
 
         _check_frame(frame)

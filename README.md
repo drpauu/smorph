@@ -5,11 +5,12 @@ A minimal Python library to read skeletonized neuron morphologies with dendritic
 (both in one file). It reads `smorph_version` 1.x of the format.
 
 **smorph reads the files, and nothing else.** It gives access to what they store, as they store it, and
-needs NumPy and h5py to read the files, and MorphIO to give the arbors as a MorphIO morphology (`neuron.to_morphio()`). Analyses, plots and 3D views belong to packages that open the files with smorph
+needs NumPy and h5py to read the files. MorphIO is optional (`pip install "smorph[morphio]"`): it gives the arbors and the spines as a MorphIO morphology (`neuron.to_morphio()`), which raises an `ImportError` that names the extra when MorphIO is missing. Analyses, plots and 3D views belong to packages that open the files with smorph
 and extend its classes.
 
 ```bash
 pip install git+https://github.com/openbraininstitute/smorph.git
+pip install "smorph[morphio] @ git+https://github.com/openbraininstitute/smorph.git"   # with to_morphio()
 pip install -e ".[dev]"                             # development, from a clone: tox (see "Checks")
 ```
 

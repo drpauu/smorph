@@ -344,6 +344,7 @@ class Arbors:
         points as float32, and holds none of the details of the samples.
 
         Raises:
+            ImportError: MorphIO is not installed (``pip install "smorph[morphio]"``).
             FormatError: MorphIO cannot read the group: ``points`` or ``structure`` is compressed.
         """
         return to_morphio(self, mutable)

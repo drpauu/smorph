@@ -274,27 +274,31 @@ name = "smorph"
 source = { editable = "." }
 dependencies = [
     { name = "h5py" },
-    { name = "morphio" },
     { name = "numpy" },
 ]
 
 [package.optional-dependencies]
 dev = [
+    { name = "morphio" },
     { name = "pytest" },
     { name = "tox" },
     { name = "tox-uv" },
+]
+morphio = [
+    { name = "morphio" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "h5py", specifier = ">=3.10" },
-    { name = "morphio", specifier = ">=3.3" },
+    { name = "morphio", marker = "extra == 'dev'", specifier = ">=3.3" },
+    { name = "morphio", marker = "extra == 'morphio'", specifier = ">=3.3" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "tox", marker = "extra == 'dev'", specifier = ">=4.70" },
     { name = "tox-uv", marker = "extra == 'dev'", specifier = ">=1.40" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["dev", "morphio"]
 
 [[package]]
 name = "tomli-w"
